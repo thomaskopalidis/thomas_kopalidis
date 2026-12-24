@@ -1468,8 +1468,17 @@ I also teach: I like building AI that explains science as clearly as a good teac
               <img src="https://cdn.simpleicons.org/cloudflareworkers/F38020" alt="Cloudflare Workers" title="Cloudflare Workers (API proxy)">
             </div>
           </div>
-          <div class="proj-desc">Greek-language web app where a team of <strong>LLM agents</strong> (coordinator, parallel searchers, critic) picks and explains flight options, while plain code handles all the cost arithmetic. Covers about 3,700 airports, with a colour-coded price calendar, cheapest months and an &ldquo;everywhere&rdquo; search by country. Fares come from <strong>Google Flights via SerpApi</strong> through a Cloudflare Worker that keeps the API key off the client. The public version opens in <strong>demo mode with sample prices</strong>.</div>
-          <a class="proj-link" href="https://thomaskopalidis.github.io/kynigos-ptiseon/" target="_blank" rel="noopener">View live &rarr;</a>
+          <div class="proj-desc">Greek-language web app where a <strong>multi-agent system</strong> finds, checks and explains flight options across about 3,700 airports.
+            <ul style="margin:10px 0 10px 20px;">
+              <li><strong>Coordinator:</strong> turns a free-text wish into search criteria</li>
+              <li><strong>Three search agents, in parallel:</strong> exact dates, &plusmn;3 days, alternative airports</li>
+              <li><strong>Cost analyst:</strong> adds fare, bags and transfers in plain code, so the arithmetic never depends on an LLM</li>
+              <li><strong>Critic:</strong> compares the proposals, keeps up to three and explains its choices</li>
+              <li><strong>Offers and news agents:</strong> search the web and cite their sources</li>
+              <li><strong>Assistant:</strong> answers questions about what each agent did</li>
+            </ul>
+            With live fares, one Google Flights search (<strong>via SerpApi</strong>) covers the search agents, through a <strong>Cloudflare Worker</strong> that keeps the API key off the client. Also has a colour-coded price calendar, cheapest months and an &ldquo;everywhere&rdquo; search by country. The public version opens in <strong>demo mode</strong>: sample prices, with simple rules standing in for the LLM agents until a visitor adds their own Claude API key.</div>
+          <a class="proj-link" href="https://thomaskopalidis.github.io/hunter-flights/" target="_blank" rel="noopener">View live &rarr;</a>
         </div>
       </div>
 
