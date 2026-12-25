@@ -773,6 +773,14 @@
     #toTop { right:80px !important; bottom:21px !important; }
     .agent-panel { right:8px; left:8px; bottom:80px; width:auto; max-width:none; height:70vh; }
   }
+  /* Agent window buttons: close / minimise / enlarge */
+  .agent-panel .term-bar .win-dot { position:relative; flex-shrink:0; width:11px; height:11px; margin:0; padding:0; border-radius:50%; background:var(--dot); transition:filter .15s, transform .15s; }
+  .agent-panel .term-bar .win-dot::after { content:''; position:absolute; inset:-9px -3px; }
+  .agent-panel .term-bar .win-dot:hover { filter:brightness(1.2); transform:scale(1.15); }
+  .agent-panel.min { height:auto; }
+  .agent-panel.min .term-out, .agent-panel.min .agent-chips, .agent-panel.min .term-in { display:none; }
+  .agent-panel.max { width:min(760px, calc(100vw - 48px)); max-width:none; height:calc(100vh - 130px); }
+  @media (max-width:600px) { .agent-panel.max { width:auto; height:calc(100vh - 96px); max-height:none; } }
   @media print { #agentFab, .agent-panel { display:none !important; } }
 
   /* Terminal */
@@ -1930,7 +1938,7 @@ Implement data science models on datasets through hands-on practice exercises.</
   <span class="fab-tip">Ask me anything</span>
 </button>
 <div id="agentPanel" class="term agent-panel" role="dialog" aria-label="Ask Thomas's agent" hidden>
-  <div class="term-bar"><i></i><i></i><i></i><span>ask-thomas — agent</span><button id="agentClose" type="button" aria-label="Close">✕</button></div>
+  <div class="term-bar"><button id="agentDotClose" class="win-dot" style="--dot:#ff5f57" type="button" aria-label="Close" title="Close"></button><button id="agentDotMin" class="win-dot" style="--dot:#febc2e" type="button" aria-label="Minimise" title="Minimise"></button><button id="agentDotMax" class="win-dot" style="--dot:#28c840" type="button" aria-label="Enlarge" title="Enlarge"></button><span>ask-thomas — agent</span><button id="agentClose" type="button" aria-label="Close">✕</button></div>
   <div class="term-out" id="agentOut" aria-live="polite"></div>
   <div class="agent-chips" id="agentChips"><button type="button">help</button><button type="button">now</button><button type="button">projects</button><button type="button">Do you teach?</button><button type="button">contact</button></div>
   <form class="term-in" id="agentForm" autocomplete="off">
@@ -2250,13 +2258,23 @@ document.querySelectorAll(".geo-bot").forEach(function(box){
   /* ---------- Floating agent: follows the visitor on every tab ---------- */
   var fab = document.getElementById('agentFab'), panel = document.getElementById('agentPanel');
   var aIn = document.getElementById('agentInput');
-  function openAgent() { panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); fab.classList.add('on'); setTimeout(function () { aIn.focus(); }, 60); }
+  function openAgent() { panel.classList.remove('min'); panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); fab.classList.add('on'); setTimeout(function () { aIn.focus(); }, 60); }
   function closeAgent() { panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); fab.classList.remove('on'); }
   setup(document.getElementById('agentOut'), document.getElementById('agentForm'), aIn, document.getElementById('agentChips'),
         'Hi 👋 I am Thomas\'s agent. Ask me anything about his work, projects or teaching, or type <span style="color:#5fd394">help</span>.',
         function () { if (window.innerWidth < 600) closeAgent(); });
   fab.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden ? openAgent() : closeAgent(); });
   document.getElementById('agentClose').addEventListener('click', closeAgent);
+  // Window buttons: red closes, yellow minimises to the title bar, green enlarges (click again to restore)
+  function sizeAgent(mode) {
+    var on = !panel.classList.contains(mode);
+    panel.classList.remove('min', 'max');
+    if (on) panel.classList.add(mode);
+    if (!panel.classList.contains('min')) aIn.focus();
+  }
+  document.getElementById('agentDotClose').addEventListener('click', closeAgent);
+  document.getElementById('agentDotMin').addEventListener('click', function () { sizeAgent('min'); });
+  document.getElementById('agentDotMax').addEventListener('click', function () { sizeAgent('max'); });
   panel.addEventListener('click', function (e) { e.stopPropagation(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) closeAgent(); });
   setTimeout(function () { fab.classList.add('hint'); setTimeout(function () { fab.classList.remove('hint'); }, 4200); }, 2500);
