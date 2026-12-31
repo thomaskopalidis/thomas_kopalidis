@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Άτλας των Ινδιάνων</title>
+<meta name="claude:search" content="Interactive world map of the Native peoples of the Americas, Australia, Polynesia, Sápmi and Hokkaido, 1492 to 2024, in Greek and English. Has step-by-step map stories, a two-people comparison and quizzes. Countries or states are coloured by how each people's population grew, collapsed or recovered; tap a country for a board of names. Teal map. Also: Native American tribes atlas, ινδιάνοι χάρτης.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#07363b;--land:#17646a;--line:#07363b;--ink:#f3faf7;--dim:#a9d0cd;--up:#ffd25e;--mid:#ff9d45;--low:#f4603f;--min:#d8174b;--new:#8ff0dc;--bar:#052a2e;--paper:#fff;--pi:#0c2f33;--pd:#4d6b6e;--pl:#d5e3e2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Commissioner,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.yr{font-family:"Sofia Sans Condensed",Commissioner,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 420px}#app.wide{grid-template-columns:minmax(0,1fr) 0}#app.wide aside{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+header{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--bar)}
+h1{font-size:26px;margin-right:auto}
+#nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;padding:0 14px;border-radius:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bar)}
+#lang{border:2px solid var(--dim);min-width:52px;padding:0 10px;border-radius:8px;font-weight:700;font-size:15px}
+#map{position:relative;overflow:hidden;background:var(--sea)}
+#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#base path{fill:#0f4a4f;stroke:var(--line);stroke-width:.6;vector-effect:non-scaling-stroke}
+#reg path{cursor:pointer;stroke-width:.7;vector-effect:non-scaling-stroke;transition:fill .15s}
+#cb path{fill:none;stroke:#062b2f;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+#ter path{cursor:pointer;stroke:#062b2f;stroke-width:.9;vector-effect:non-scaling-stroke;fill-opacity:.94}#ter path.apx{fill-opacity:.66;stroke-dasharray:4 3}#ter path.dead{stroke:#fff;stroke-dasharray:2 3}#ter path.on{stroke:#fff;stroke-width:2}
+#hl path{fill:none;stroke:#fff;stroke-width:2.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.lb.c{font-size:14px;font-weight:700}.lb.p{pointer-events:all;cursor:pointer;font-size:14px}.lb.p:hover{fill:var(--up)}
+#tip{position:absolute;pointer-events:none;background:#fff;color:var(--pi);padding:5px 10px;border-radius:6px;font-size:14px;font-weight:600;display:none;white-space:nowrap}
+#mode{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;background:var(--bar);border-radius:10px;padding:3px}
+#mode button{padding:0 14px;border-radius:8px;font-size:14px;font-weight:600}#mode button[aria-pressed=true]{background:var(--ink);color:var(--bar)}
+.lb{font-size:13px;font-weight:600;fill:#fff;paint-order:stroke;stroke:#07363b;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
+.tr rect{fill:var(--new);stroke:#07363b;stroke-width:1.2;cursor:pointer}.arc{fill:none;stroke:var(--new);stroke-width:1.6;stroke-dasharray:4 4;opacity:.75;pointer-events:none}
+#now{position:absolute;left:16px;top:10px;pointer-events:none;max-width:min(360px,calc(100% - 84px))}
+.yr{font-size:clamp(56px,9vw,104px);line-height:.9;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px #07363b}
+#era{font-size:15px;font-weight:500;line-height:1.35;margin:4px 0 0;text-shadow:0 0 6px #07363b,0 0 3px #07363b}
+#zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:8px;background:var(--bar);font-size:22px;font-weight:600;display:grid;place-items:center;padding:0}
+#zoom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+#key{position:absolute;left:16px;bottom:10px;font-size:13px;line-height:1.3;display:grid;gap:3px;pointer-events:none;text-shadow:0 0 4px #07363b}
+#key{background:#052a2ed9;padding:8px 10px;border-radius:8px}
+#key div{display:flex;gap:8px;align-items:center}
+#key i{width:12px;height:12px;border-radius:50%;flex:none}
+#key b{min-width:20px;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<header>
+ <h1 id="ttl">Άτλας των Ινδιάνων</h1>
+ <nav id="nav"><button class="tab" id="t-list" aria-pressed="true">Λαοί</button><button class="tab" id="t-dir" aria-pressed="false">Λίστα</button><button class="tab" id="t-story" aria-pressed="false">Ιστορίες</button><button class="tab" id="t-cmp" aria-pressed="false">Σύγκριση</button><button class="tab" id="t-quiz" aria-pressed="false">Κουίζ</button><button class="tab" id="t-trace" aria-pressed="false">Στον κόσμο</button><button class="tab" id="t-src" aria-pressed="false">Πηγές</button></nav>
+ <button id="lang" aria-label="Switch to English">EN</button>
+</header>
+<main id="map">
+ <svg id="svg" role="img" aria-label="Χάρτης"><g id="world"><g id="base"></g><g id="reg"></g><g id="cb"></g><g id="ter"></g><g id="hl"></g></g><g id="arcs"></g><path id="rt"/><g id="marks"></g><g id="labels"></g></svg>
+ <div id="now"><div class="yr" id="yr">1492</div><p id="era"></p></div>
+ <div id="mode"><button id="m-p" aria-pressed="true"></button><button id="m-c" aria-pressed="false"></button></div><div id="tip"></div>
+ <div id="zoom"><button id="zbig"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zin">+</button><button id="zout">−</button><button id="zam"><svg viewBox="0 0 24 24"><path d="M6 3l6 1 2 4-4 4 5 3-1 6-3-3-1-6-5-5z"/></svg></button><button id="zw"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button></div>
+ <div id="key"></div>
+</main>
+<style>
+aside{background:var(--paper);color:var(--pi);overflow:auto;padding:16px 20px 28px;color-scheme:light;overscroll-behavior:contain}
+aside h2{font-size:34px}aside h3{font-size:21px;margin:22px 0 6px}
+aside p{margin:6px 0}aside a{color:#0a6a72}
+.dim{color:var(--pd);font-size:14px}
+#q{width:100%;height:46px;border:2px solid var(--pl);border-radius:8px;padding:0 12px;font-size:16px;background:#fff;color:var(--pi)}
+.bar{display:flex;gap:8px;margin-top:10px}.bar select{flex:1;height:46px;border:2px solid var(--pl);border-radius:8px;background:#fff;color:var(--pi);font:inherit;font-size:16px;padding:0 8px}
+.bar button{border:2px solid var(--pl);border-radius:8px;padding:0 12px;font-size:14px;font-weight:600;color:var(--pi)}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:4px;text-align:left;padding:9px 11px;border-radius:8px;color:#0c2f33;min-height:64px;border:2px solid transparent}
+.tile b{font-weight:700;line-height:1.2;font-size:15px;overflow-wrap:anywhere}.tile span{font-size:14px;font-variant-numeric:tabular-nums}
+.tile.min{color:#fff}.tile.gone{border:2px dashed #0c2f33;background:#fff!important}.tile:hover{border-color:#0c2f33}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{padding:0 12px;border-radius:22px;background:#e6f0ef;font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--pi);color:#fff}
+.leg{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:13px;line-height:1.3;margin:10px 0}.leg div{display:flex;gap:7px;align-items:center}.leg i{width:12px;height:12px;border-radius:50%;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 4px}
+.top button{font-weight:600;color:#0a6a72;padding:0;font-size:15px}
+.big{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:14px 0 0}
+.big strong{font:800 46px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#ch{width:100%;height:190px;display:block;margin-top:6px}
+#ch text{font-size:13px;fill:var(--pd)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0 0}dt{color:var(--pd)}dd{margin:0;font-weight:500}
+aside ul{margin:0;padding-left:20px}aside li{margin:5px 0}
+.ldr{margin:8px 0}.ldr b{font-weight:700}
+.dir{border-top:2px solid var(--pi);margin-top:14px}.dir>summary{font:800 26px/1.1 "Sofia Sans Condensed",sans-serif}.dir summary{cursor:pointer;padding:11px 0;display:flex;justify-content:space-between;gap:10px;align-items:baseline;list-style:none}.dir summary::-webkit-details-marker{display:none}.dir summary span{font:400 14px Commissioner,sans-serif;color:var(--pd);white-space:nowrap}.dir details{border-top:1px solid var(--pl)}.dir details summary{font-weight:700;font-size:17px}
+.nm{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:8px}.nm button,.nm i{font-style:normal;font-size:14px;padding:5px 10px;border-radius:6px;line-height:1.35}.nm button{min-height:34px;font-weight:600;background:#07363b;color:#fff}.nm i{background:#eef4f3}.nm i small{color:var(--pd);font-size:13px}
+.fld{width:100%;height:46px;border:2px solid var(--pl);border-radius:8px;padding:0 12px;font-size:16px;background:#fff;color:var(--pi);margin-top:8px}
+.cards{display:grid;gap:10px;margin-top:12px}.cards button{text-align:left;padding:16px;border-radius:10px;background:#07363b;color:#fff}.cards b{display:block;font:800 24px/1.1 "Sofia Sans Condensed",sans-serif}.cards span{color:#bfe0dd;font-size:15px}
+.btn{background:#07363b;color:#fff;border-radius:8px;padding:0 18px;font-weight:600}.btn:disabled{opacity:.35;cursor:default}.nav2{display:flex;gap:8px;align-items:center;margin-top:16px}.nav2 .dim{margin:0 auto}
+.stx{font-size:18px;line-height:1.5;min-height:6em}.dots{display:flex;gap:5px;margin:10px 0}.dots i{flex:1;height:6px;border-radius:3px;background:var(--pl)}.dots i.on{background:#d8174b}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:2px solid var(--pl);border-radius:10px;margin-top:8px;font-weight:600}.opt:disabled{cursor:default}.opt.ok{background:#1b7a4b;color:#fff;border-color:#1b7a4b}.opt.no{background:#d8174b;color:#fff;border-color:#d8174b}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.cmp select{width:100%;height:46px;border:2px solid var(--pl);border-radius:8px;background:#fff;color:var(--pi);font:inherit;font-size:16px;padding:0 6px}.cmp strong{font:800 32px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}.cmp .h{grid-column:1/-1;font-size:14px;color:var(--pd);border-top:1px solid var(--pl);padding-top:8px;margin-top:4px}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.wk2{color:var(--pd);font-size:13px}.ok2{color:#1b7a4b;font-size:13px;font-weight:600}
+#rt{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 9;pointer-events:none}
+.evb{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;text-align:left;width:100%;padding:8px 0;border-bottom:1px solid var(--pl)}
+.evb b{color:#b8103d;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--pl);vertical-align:top}td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+</style>
+<aside id="panel" tabindex="-1"></aside>
+<style>
+footer{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 16px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--bar)}
+#play{width:52px;height:52px;border-radius:50%;background:var(--up);color:#07363b;display:grid;place-items:center;padding:0}
+#play svg{width:24px;height:24px;fill:currentColor}
+#spd{width:44px;font-weight:700;padding:0;border-radius:8px;border:2px solid #2c6166}
+.tl{position:relative;height:52px}
+#s{position:absolute;inset:0 0 auto;width:100%;height:36px;margin:0;background:none;-webkit-appearance:none;appearance:none;z-index:2;cursor:pointer}
+#s::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--land)}
+#s::-moz-range-track{height:6px;border-radius:3px;background:var(--land)}
+#s::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--up);margin-top:-10px;border:3px solid var(--bar)}
+#s::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--up);border:3px solid var(--bar)}
+#tk span{position:absolute;top:30px;transform:translateX(-50%);font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+#tk i{position:absolute;top:10px;width:2px;height:16px;background:var(--dim)}
+@media(max-width:820px){
+ #app{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
+ aside{height:36dvh;padding:12px 16px 24px}footer{grid-area:3/1}
+ #app.full aside{height:68dvh}
+ header{flex-wrap:wrap;padding:6px 12px}h1{font-size:23px}.tab{padding:0 9px;font-size:14px}
+ #ttl{width:calc(100% - 64px);margin:0}#lang{order:-1;margin-left:auto}#ttl{order:-2}
+ .tab{background:#0b3e43}#nav{width:100%;gap:6px;scroll-snap-type:x proximity}.tab{scroll-snap-align:start}
+ .yr{font-size:46px}#era{font-size:13px}#now{left:12px;top:6px}
+ #zoom{right:8px;top:6px;gap:4px;grid-template-columns:44px}#key{left:12px;bottom:6px}#key .x{display:none}
+ #key{gap:0;padding:5px 6px;left:8px;bottom:54px}#mode{top:56px;left:8px;bottom:auto;transform:none;flex-direction:column}#mode button{padding:0 9px;min-height:36px;font-size:13px}#app.wide{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}header{grid-area:1/1}#map{grid-area:2/1}aside{grid-area:4/1}#zoom{gap:3px}#app:not(.big) #zoom button{height:42px}
+ aside h2{font-size:30px}
+ #now{position:static;max-width:none}.yr{position:absolute;left:12px;top:6px}
+ #era{position:absolute;left:0;right:0;bottom:0;margin:0;padding:7px 12px;background:#052a2e;text-shadow:none;min-height:50px}
+ #key{bottom:58px}#key span{display:none}#key b{text-align:left}
+ #svg{height:calc(100% - 50px)}.leg{display:grid!important}
+}
+</style>
+<footer>
+ <button id="play" aria-label="Αναπαραγωγή"><svg viewBox="0 0 24 24"><path id="pp" d="M7 4l13 8-13 8z"/></svg></button>
+ <button id="spd">1×</button>
+ <div class="tl"><input id="s" type="range" min="1492" max="2024" step="1" value="1492" aria-label="Έτος"><div id="tk"></div></div>
+</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="data.js"></script>
+<script src="data-en.js"></script>
+<script src="regions.js"></script>
+<script src="data-au.js"></script>
+<script src="data-new.js"></script>
+<script src="stories.js"></script>
+<script src="directory.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const T={
+el:{ttl:'Άτλας των Ινδιάνων',list:'Λαοί',trace:'Στον κόσμο',src:'Πηγές',up:'Στην αρχική εκτίμηση ή πάνω',mid:'50–99% της αρχικής',low:'10–49%',min:'Κάτω από 10%',gone:'Χάθηκαν ως κοινότητα',nw:'Χωρίς παλιά εκτίμηση',find:'Αναζήτηση λαού, χώρας, αρχηγού',all:'Όλοι',none:'Δεν βρέθηκε λαός με αυτά τα στοιχεία.',board:'Πίνακας λαών',dir:'Λίστα',dH:'Όλοι οι λαοί ανά ήπειρο και χώρα',dT:'{n} ονόματα σε {c} χώρες. Πάτησε μια χώρα για να ανοίξει. Όσα έχουν σκούρο κουμπί έχουν καρτέλα στον άτλαντα. Τα υπόλοιπα είναι με λατινικά γράμματα, όπως στην πηγή, και όπου υπάρχει αριθμός είναι από την απογραφή.',dW:'Ο ίδιος λαός μπορεί να υπάρχει σε πολλές χώρες, και κάποιοι λαοί έχουν χαθεί. Για Ασία, Αφρική και Ωκεανία η λίστα είναι επιλογή, όχι πλήρης.',dF:'Ψάξε λαό ή χώρα',cn:'χώρες',cn1:'χώρα',cp:'Αντιγραφή λίστας',cpd:'Αντιγράφηκε',cpx:'Δεν επιτράπηκε η αντιγραφή',story:'Ιστορίες',cmp:'Σύγκριση',quiz:'Κουίζ',sH:'Ιστορίες πάνω στον χάρτη',next:'Επόμενο',prev:'Πίσω',stop:'Όλες οι ιστορίες',seep:'Καρτέλα του λαού',stS:'Πηγές:',rtN:'Η διαδρομή στον χάρτη είναι κατά προσέγγιση.',cH:'Σύγκρινε δύο λαούς',cT:'Σύρε τη χρονογραμμή για να δεις και τους δύο την ίδια χρονιά.',vs:'του αρχικού',qH:'Κουίζ',qK:'Για παιδιά',qKd:'10 απλές ερωτήσεις με 3 επιλογές',qS:'Για το σχολείο',qSd:'10 ερωτήσεις για αρχηγούς, γεγονότα και τον χάρτη',qQ:'Ερώτηση',ok:'Σωστά!',no:'Η σωστή απάντηση είναι:',res:'Τελικό σκορ',again:'Παίξε ξανά',qLead:'Σε ποιον λαό ανήκει αυτή η μορφή:',qMap:'Ποιος λαός ζούσε στην περιοχή που είναι χρωματισμένη στον χάρτη, το έτος',qEv:'Σε ποιον λαό αναφέρεται το γεγονός:',qMore:'Ποιος λαός έχει τον μεγαλύτερο πληθυσμό στα πιο πρόσφατα στοιχεία;',g1:'Εξαιρετικό!',g2:'Πολύ καλά!',g3:'Καλή αρχή. Διάβασε λίγες καρτέλες και ξαναδοκίμασε.',chk:'ελέγχθηκε',wk:'μόνο από Wikipedia',sk:'από απλή ιστοσελίδα',tw:'Αρχηγοί, γλώσσα και κείμενα χωρίς σημείωση δεν έχουν ελεγχθεί ένα προς ένα σε πηγή.',rng:'Εκτιμήσεις ερευνητών για το',more:'και πάνω',from:'από',to:'έως',ver:'αριθμοί με έγκυρη πηγή:',of:'από',allc:'Όλες οι χώρες',az:'Α–Ω',byp:'Πληθυσμός',mc:'Χώρες',mp:'Λαοί',tqm:'Όρια στον χάρτη: Atlas of the World\'s Languages (Asher και Moseley 2007), περιοχή της γλώσσας.',tqr:'Όρια στον χάρτη: επίσημα όρια καταυλισμών και φυλετικών περιοχών, Απογραφή ΗΠΑ 2022.',tqi:'Στον χάρτη: ολόκληρα τα νησιά ή η χώρα όπου ζούσαν.',tqa:'Κατά προσέγγιση (διακεκομμένη γραμμή). Δεν βρέθηκαν ακριβή όρια για αυτή την περίοδο.',big:'Μεγάλος χάρτης',area:'Περιοχή το',empty:'Κανένας λαός του άτλαντα δεν ζει εδώ αυτή τη χρονιά.',one:'λαός',many:'λαοί',back:'← Πίνακας λαών',map:'Δες στον χάρτη',unk:'άγνωστο',about:'περίπου',in:'άνθρωποι, έτος',before:'Πρώτη διαθέσιμη εκτίμηση',nodata:'Δεν υπάρχει εκτίμηση για αυτό το έτος',own:'Δικό τους όνομα',where:'Σήμερα',fam:'Οικογένεια γλωσσών',lang:'Γλώσσα',lead:'Αρχηγοί και μορφές',know:'Αξίζει να ξέρεις',ev:'Σταθμοί',pop:'Πληθυσμός στον χρόνο',data:'Οι αριθμοί και η πηγή τους',y:'Έτος',n:'Πληθυσμός',s:'Πηγή',late:'Τελευταίο στοιχείο',play:'Αναπαραγωγή',pause:'Παύση',year:'Έτος',world:'Όλος ο κόσμος',am:'Αμερική',zi:'Μεγέθυνση',zo:'Σμίκρυνση',spd:'Ταχύτητα',sort:'λαοί, έτος',log:'Λογαριθμική κλίμακα: κάθε γραμμή είναι δεκαπλάσια από την προηγούμενη.',
+tI:'Ιθαγενείς Αμερικανοί σε όλο τον κόσμο',tP:'Οι Ινδιάνοι είναι λαοί της Αμερικής. Από το 1493 όμως βρέθηκαν και σε άλλες ηπείρους: ως αιχμάλωτοι, διπλωμάτες, εκθέματα και στρατιώτες.',
+sI:'Πόσο αξιόπιστοι είναι οι αριθμοί',sP:['Πριν τις απογραφές δεν υπάρχουν μετρήσεις, μόνο εκτιμήσεις ιστορικών. Διαφέρουν συχνά πολύ, και οι παλιές του Mooney θεωρούνται σήμερα χαμηλές.','Ανάμεσα σε δύο γνωστά έτη ο χάρτης υπολογίζει ομαλή μεταβολή. Πριν την πρώτη εκτίμηση κρατά τον αριθμό της σταθερό.','Οι σύγχρονες απογραφές μετρούν αυτοπροσδιορισμό ή ομιλητές. Μέρος της αύξησης είναι άνθρωποι που δηλώνουν ξανά την ταυτότητά τους.','Τα χρώματα των χωρών δείχνουν τον μέσο όρο των λαών τους, σε σχέση με την πρώτη εκτίμηση κάθε λαού. Στην προβολή «Λαοί» κάθε λαός έχει τη δική του περιοχή, από άτλαντα γλωσσών και επίσημα όρια. Δείχνει πού μιλιόταν η γλώσσα στα χρόνια των πρώτων επαφών, που στο εσωτερικό της Βόρειας Αμερικής ήταν ο 18ος και ο 19ος αιώνας. Οι λαοί δεν είχαν σύνορα σαν γραμμές, και συχνά μοιράζονταν τόπους. Η διακεκομμένη γραμμή σημαίνει κατά προσέγγιση.','Οι λαοί της Αυστραλίας, οι Μαορί, οι Μοριόρι, οι Χαβανέζοι, οι Ράπα Νούι, οι Σάμι και οι Αϊνού δεν είναι Ινδιάνοι. Μπήκαν στον άτλαντα σε ξεχωριστές ενότητες.','Το σημάδι ✓ σε έναν αρχηγό ή σταθμό σημαίνει ότι ελέγχθηκε σε έγκυρη πηγή: απογραφή, εθνικό αρχείο, μουσείο, πανεπιστήμιο, εγκυκλοπαίδεια ή δημόσια υπηρεσία. Ό,τι βρέθηκε μόνο στη Wikipedia ή σε απλή ιστοσελίδα το γράφει δίπλα, και στα διαγράμματα έχει λευκή κουκκίδα. Οι ερωτήσεις του σχολικού κουίζ για αρχηγούς και γεγονότα χρησιμοποιούν μόνο τέτοια στοιχεία. Τα υπόλοιπα κείμενα δεν ελέγχθηκαν ένα προς ένα.','Αριθμοί με αστερίσκο (*) προέρχονται από τη γενική βιβλιογραφία και δεν επανελέγχθηκαν στο πρωτότυπο. Το ίδιο ισχύει για τα βιογραφικά και τα ιστορικά κείμενα.'],sN:'Ο άτλας έχει {n} λαούς και ομάδες. Δεν είναι όλοι: μόνο στις ΗΠΑ υπάρχουν πάνω από 570 αναγνωρισμένες φυλές και στη Βραζιλία 391 εθνότητες.',sL:'Πηγές πληθυσμού',map2:'Χάρτης: Natural Earth. Περιοχές των λαών: Asher και Moseley (2007), Atlas of the World\'s Languages, ψηφιακή έκδοση Glottography, άδεια CC BY 4.0, με απλοποίηση και κόψιμο στην ακτή. Καταυλισμοί: US Census Bureau, 2022.',loadErr:'Ο χάρτης δεν φορτώθηκε. Ανανέωσε τη σελίδα.'},
+en:{ttl:'Atlas of Native Americans',list:'Peoples',trace:'Worldwide',src:'Sources',up:'At or above first estimate',mid:'50–99% of first estimate',low:'10–49%',min:'Under 10%',gone:'Lost as a community',nw:'No early estimate',find:'Search people, country, leader',all:'All',none:'No people match that search.',board:'Board of peoples',dir:'List',dH:'All peoples by continent and country',dT:'{n} names in {c} countries. Tap a country to open it. Names on a dark button have a card in the atlas. The others are spelled as in the source, and any number comes from the census.',dW:'The same people can appear in several countries, and some peoples have died out. For Asia, Africa and Oceania the list is a selection, not complete.',dF:'Search a people or country',cn:'countries',cn1:'country',cp:'Copy the list',cpd:'Copied',cpx:'Copying was not allowed',story:'Stories',cmp:'Compare',quiz:'Quiz',sH:'Stories on the map',next:'Next',prev:'Back',stop:'All stories',seep:'Open the people\'s card',stS:'Sources:',rtN:'The route on the map is approximate.',cH:'Compare two peoples',cT:'Drag the timeline to see both in the same year.',vs:'of the first estimate',qH:'Quiz',qK:'For kids',qKd:'10 simple questions with 3 choices',qS:'For school',qSd:'10 questions on leaders, events and the map',qQ:'Question',ok:'Correct!',no:'The right answer is:',res:'Final score',again:'Play again',qLead:'Which people does this figure belong to:',qMap:'Which people lived in the area coloured on the map, in the year',qEv:'Which people is this event about:',qMore:'Which people has the largest population in the latest figures?',g1:'Excellent!',g2:'Very good!',g3:'A good start. Read a few cards and try again.',chk:'checked',wk:'Wikipedia only',sk:'from an ordinary website',tw:'Leaders, language and texts without a mark have not been checked one by one against a source.',rng:'Researchers\' estimates for',more:'and up',from:'from',to:'to',ver:'figures with a trusted source:',of:'of',allc:'All countries',az:'A–Z',byp:'Population',mc:'Countries',mp:'Peoples',tqm:'Borders on the map: Atlas of the World\'s Languages (Asher and Moseley 2007), the area of the language.',tqr:'Borders on the map: official reservation and tribal area boundaries, US Census 2022.',tqi:'On the map: the whole islands or country where they lived.',tqa:'Approximate (dashed line). No exact borders were found for this period.',big:'Large map',area:'Area in',empty:'No people in the atlas lives here in this year.',one:'people',many:'peoples',back:'← Board of peoples',map:'Show on map',unk:'unknown',about:'about',in:'people, year',before:'First available estimate',nodata:'No estimate exists for this year',own:'Own name',where:'Today',fam:'Language family',lang:'Language',lead:'Chiefs and leading figures',know:'Worth knowing',ev:'Turning points',pop:'Population over time',data:'The numbers and their source',y:'Year',n:'Population',s:'Source',late:'Latest figure',play:'Play',pause:'Pause',year:'Year',world:'Whole world',am:'Americas',zi:'Zoom in',zo:'Zoom out',spd:'Speed',sort:'peoples, year',log:'Logarithmic scale: each line is ten times the one below.',
+tI:'Native Americans around the world',tP:'These are peoples of the Americas. From 1493, though, they also reached other continents: as captives, diplomats, exhibits and soldiers.',
+sI:'How reliable the numbers are',sP:['Before censuses there are no counts, only historians\' estimates. They often differ widely, and Mooney\'s old ones are now considered low.','Between two known years the map assumes a smooth change. Before the first estimate it holds that number steady.','Modern censuses count self-identification or speakers. Part of the growth is people declaring their identity again.','Country colours show the average of their peoples, compared with each people\'s first estimate. In the “Peoples” view each people has its own area, taken from a language atlas and official boundaries. It shows where the language was spoken around first contact, which in the interior of North America means the 18th and 19th centuries. Peoples did not have borders like lines and often shared land. A dashed line means approximate.','The peoples of Australia, the Māori, Moriori, Native Hawaiians, Rapa Nui, Sámi and Ainu are included in separate sections. They are different peoples from the Native Americans of the mainland.','A ✓ next to a leader or event means it was checked against a trusted source: a census, national archive, museum, university, encyclopedia or public agency. Anything found only on Wikipedia or an ordinary website says so, and has a white dot in the charts. The school quiz uses only such items for its leader and event questions. The other texts were not checked one by one.','Numbers with an asterisk (*) come from the general literature and were not rechecked against the original. The same applies to the biographical and historical texts.'],sN:'The atlas has {n} peoples and groups. That is not all of them: the USA alone has over 570 recognised tribes and Brazil has 391 ethnic groups.',sL:'Population sources',map2:'Map: Natural Earth. Areas of the peoples: Asher and Moseley (2007), Atlas of the World\'s Languages, Glottography digital edition, CC BY 4.0, simplified and cut at the coast. Reservations: US Census Bureau, 2022.',loadErr:'The map did not load. Please refresh the page.'}};
+const RE={N:'North America',M:'Mesoamerica',C:'Caribbean',S:'South America',A:'Australia',W:'Other regions'};
+let L=store.get('atlas-lang')==='en'?'en':'el',year=1492,view='list',sel=null,trc=null,region='',query='',land='',mode='p',order='p',hov=null,focus=null,st=null,stp=0,cmp=['cherokee','navajo'],qz=null,timer=0,speed=1;
+const t=k=>T[L][k],num=v=>Math.round(v).toLocaleString(L==='el'?'el-GR':'en-GB');
+const approx=v=>v<1000?v:+v.toPrecision(v<1e5?2:3);
+const X=PEOPLES.map(p=>{const e=EN[p.id];return{...p,T:{el:{n:p.n,c:p.c,f:p.f,l:p.l,h:p.h,k:p.k,ev:p.ev.map(a=>a[1]),m:p.m},en:{n:e[0],c:e[1],f:e[2],l:e[3],h:e[4],k:e[5],ev:e[6],m:e[7]}}}});
+const byId=Object.fromEntries(X.map(p=>[p.id,p]));
+const low=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+X.forEach(p=>p.find=low([p.e,p.id,...['el','en'].flatMap(g=>[p.T[g].n,p.T[g].c,p.T[g].f,...p.T[g].h.map(h=>h[0])])].join(' ')));
+/* πληθυσμός σε ένα έτος: λογαριθμική παρεμβολή ανάμεσα σε γνωστά σημεία */
+function pop(p,y){const a=p.p;if(y<a[0][0])return p.nb?null:a[0][1];
+ for(let i=1;i<a.length;i++)if(y<a[i][0]){const[y0,v0]=a[i-1],[y1,v1]=a[i],k=(y-y0)/(y1-y0);
+  if(!v0)return 0;if(!v1)return Math.max(1,v0*(1-k));return Math.exp(Math.log(v0)+(Math.log(v1)-Math.log(v0))*k)}
+ return a[a.length-1][1]}
+function state(p,v){if(v===0)return'gone';if(v===null||p.nb)return'nw';const r=v/p.p[0][1];return r>=.995?'up':r>=.5?'mid':r>=.1?'low':'min'}
+const COL={up:'#ffd25e',mid:'#ff9d45',low:'#f4603f',min:'#d8174b',nw:'#8ff0dc',gone:'#03191c'};
+
+const svg=d3.select('#svg'),proj=d3.geoNaturalEarth1().scale(160).translate([0,0]),path=d3.geoPath(proj);
+let W=600,H=400,tr=d3.zoomIdentity,F=[],last=null,FB={};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+X.forEach(p=>{p.r_=p.r;p.xyp=proj(p.xy);p.L=LANDS[p.id].map(a=>[a[0],a[1].split(' ')])});TRACES.forEach(a=>a.xyp=proj(a.xy));
+const visible=p=>!region||p.r_===region,ctry=id=>id.split('-')[0];
+/* οι περιοχές ενός λαού σε ένα έτος */
+const lands=(p,y=year)=>{let l=p.L[0][1];for(const a of p.L)if(a[0]<=y)l=a[1];return l};
+/* πραγματικές περιοχές: TM[λαός]=[[έτος,ποιότητα]…], TG['λαός.θέση']=πολύγωνο */
+let TM={},TG={};
+const ti=(p,y=year)=>{const m=TM[p.id];if(!m)return-1;let i=0;while(i+1<m.length&&m[i+1][0]<=y)i++;return i},tf=(p,y)=>TG[p.id+'.'+ti(p,y)],tq=(p,y)=>(TM[p.id]||[])[ti(p,y)]?.[1];
+function fitP(ids,all=false,ms=600){last=()=>fitP(ids,all,0);let b=null;for(const id of ids){const p=byId[id],fs=all&&TM[id]?TM[id].map((a,i)=>TG[id+'.'+i]):[tf(p)];for(const f of fs)if(f)b=b?[[Math.min(b[0][0],f.b[0][0]),Math.min(b[0][1],f.b[0][1])],[Math.max(b[1][0],f.b[1][0]),Math.max(b[1][1],f.b[1][1])]]:f.b.map(q=>q.slice())}
+ if(!b)return fit([...new Set(ids.flatMap(i=>lands(byId[i])))],ms);box(b,ms,W<600?.5:.45,ids.some(i=>i==='rapanui'||i==='moriori')?120:26)}
+const at=(p,c)=>lands(p).some(r=>c.includes('-')?r===c:ctry(r)===c);
+const zoom=d3.zoom().scaleExtent([.35,220]).translateExtent([[-520,-320],[520,320]]).on('zoom',e=>{tr=e.transform;$('world').setAttribute('transform',tr);if(e.sourceEvent)last=null;place()});
+svg.call(zoom);
+const tk=d3.select('#marks').selectAll('g.tr').data(TRACES).join('g').attr('class','tr');
+tk.append('rect').attr('x',-6).attr('y',-6).attr('width',12).attr('height',12).attr('transform','rotate(45)');
+const arc=d3.select('#arcs').selectAll('path').data(TRACES).join('path').attr('class','arc');
+const to=(z,ms)=>(ms&&!calm?svg.transition().duration(ms):svg.interrupt()).call(zoom.transform,z);
+function box([[x0,y0],[x1,y1]],ms=600,m=.86,max=16){const k=Math.min(W*m/(x1-x0),H*m/(y1-y0),max);to(d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k),ms)}
+function americas(ms=600){last=()=>americas(0);const x=v=>proj(v)[0],y=v=>proj(v)[1];box([[x([-125,20]),y([-90,72])],[x([-35,-8]),y([-70,-56])]],ms,.97)}
+function world(ms=600){last=()=>world(0);box([[-435,-215],[435,190]],ms,1)}
+function fit(ids,ms=600){last=()=>fit(ids,0);const far=['US-AK','RU-CHU','US-HI'],use=ids.some(i=>!far.includes(i))?ids.filter(i=>!far.includes(i)):ids.filter(i=>i!=='RU-CHU');
+ let b=[[1e9,1e9],[-1e9,-1e9]];for(const i of use){const q=FB[i];if(q)b=[[Math.min(b[0][0],q[0][0]),Math.min(b[0][1],q[0][1])],[Math.max(b[1][0],q[1][0]),Math.max(b[1][1],q[1][1])]]}
+ if(b[0][0]<1e9)box(b,ms,W<600?.7:.62,ids.every(i=>i==='RN'||i==='CHT')?120:16)}
+const idsOf=c=>c.includes('-')?[c]:F.filter(f=>f.properties.c===c).map(f=>f.id);
+/* χρώμα: ο λαός που διάλεξες, αλλιώς ο μέσος όρος των λαών κάθε χώρας ή πολιτείας */
+function avg(list){if(!list.length)return null;const k=list.filter(p=>!p.nb||p.v===0);if(!k.length)return'nw';if(list.every(p=>p.v===0))return'gone';
+ const m=k.reduce((a,p)=>a+Math.min(1,p.v/p.p[0][1]),0)/k.length;return m>=.995?'up':m>=.5?'mid':m>=.1?'low':'min'}
+function paint(){if(!F.length)return;const col={};
+ const one=hov||(view==='one'?sel:null)||(view==='trace'&&trc!==null?TRACES[trc].id:null);
+ const sh=storyHome(),fo=sh||(focus&&['cmp','quiz','story'].includes(view)),D=fo?(sh||focus).map(q=>[byId[q[0]],q[1]]):one?[[byId[one],COL[state(byId[one],byId[one].v)]]]:view==='list'&&mode==='p'?X.filter(p=>visible(p)&&p.id!=='australia'&&(!land||at(p,land))).map(p=>[p,COL[state(p,p.v)]]):[];
+ const E=D.map(d=>({p:d[0],c:d[1],f:tf(d[0])})).filter(d=>d.f).sort((a,b)=>b.f.properties.a-a.f.properties.a);
+ d3.select('#ter').selectAll('path').data(E,d=>d.p.id).join('path').order().attr('d',d=>d.f.d).attr('fill',d=>d.c).attr('class',d=>(tq(d.p)==='a'?'apx ':'')+(d.p.v===0?'dead':''));
+ if(fo||one||mode==='p'||view!=='list')F.forEach(f=>col[f.id]='#1b6a6f');
+ else{const V=X.filter(visible),by={},add=(k,p)=>{(by[k]??=new Set).add(p)};
+  V.forEach(p=>lands(p).forEach(r=>add(ctry(r),p)));
+  const C={};for(const k in by)C[k]=COL[avg([...by[k]])];F.forEach(f=>col[f.id]=C[f.properties.c]||'#17646a')}
+ const lines=one||fo;
+ d3.select('#reg').selectAll('path').attr('fill',f=>col[f.id]).attr('stroke',f=>lines?'#2f8187':col[f.id]);
+ d3.select('#hl').selectAll('path').data(land&&view==='list'?[land]:[]).join('path').attr('d',c=>c.includes('-')?path(F.find(f=>f.id===c)):CB[c])}
+const CB={};
+/* αρχική των ιστοριών: στον χάρτη φαίνονται οι λαοί που έχουν ιστορία */
+function storyHome(){return view==='story'&&st===null?STORIES.map(s=>[s.id,'#ffd25e']):null}
+function along(a,k){const d=[0];for(let i=1;i<a.length;i++)d.push(d[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]));const m=d[d.length-1]*k,o=[a[0]];for(let i=1;i<a.length;i++){if(d[i]<=m+1e-9)o.push(a[i]);else{const f=(m-d[i-1])/(d[i]-d[i-1]);o.push([a[i-1][0]+(a[i][0]-a[i-1][0])*f,a[i-1][1]+(a[i][1]-a[i-1][1])*f]);break}}return o}
+/* τα ονόματα: χώρες από μακριά, λαοί από κοντά */
+function spot(p,n){const g=tf(p);if(g)return g.xy;const l=lands(p);if(l===p.L[0][1])return p.xyp;const b=FB[l[0]];if(!b)return p.xyp;const i=n[l[0]]=(n[l[0]]??-1)+1,w=b[1][0]-b[0][0],h=b[1][1]-b[0][1];
+ return[(b[0][0]+b[1][0])/2+((i%3)-1)*w*.28,(b[0][1]+b[1][1])/2+(((i/3|0)%5)-2)*h*.17]}
+function place(){
+ const on=view==='trace';
+ tk.style('display',on?null:'none').attr('transform',a=>{const q=tr.apply(a.xyp);return`translate(${q[0]},${q[1]})`});
+ tk.select('rect').style('fill',(a,i)=>i===trc?'#ffd25e':null);
+ arc.style('display',(a,i)=>on&&(trc===null||trc===i)?null:'none').attr('d',a=>{const p=tr.apply(byId[a.id].xyp),q=tr.apply(a.xyp),m=[(p[0]+q[0])/2,Math.min(p[1],q[1])-Math.abs(q[0]-p[0])*.22];return`M${p}Q${m} ${q}`});
+ const q0=view==='story'&&st!==null&&STORIES[st].route&&STORIES[st].steps[stp].go;$('rt').setAttribute('d',q0?'M'+along(STORIES[st].route,q0).map(p=>tr.apply(proj(p))).join('L'):'');
+ const bx=[],out=[],safe=W<600?[130,145]:[310,150],near=tr.k>(W<600?3.4:3.8),n={};
+ const put=(id,s,q,cls,force)=>{if(q[0]<0||q[1]<0||q[0]>W||q[1]>H)return;const w=s.length*8.2,b=[q[0]-w/2,q[1]-11,q[0]+w/2,q[1]+9];
+  if(!force&&(b[0]<2||b[2]>W-52||(b[1]<safe[1]&&b[0]<safe[0])||bx.some(c=>b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1])))return;bx.push(b);out.push([id,s,q[0],q[1]+4,cls])};
+ if(view==='one'&&sel){const p=byId[sel];n[lands(p)[0]]=6;const q=tr.apply(spot(p,n)),i=FB[lands(p)[0]];if(i&&['RN','CHT'].includes(lands(p)[0]))q[1]=tr.applyY(i[1][1])+18;put(p.id,p.T[L].n.replace(/ \(.*/,''),q,'p',true)}
+ else if(storyHome())storyHome().forEach(a=>{const p=byId[a[0]];n[lands(p)[0]]=6;put(p.id,p.T[L].n.replace(/ \(.*/,''),tr.apply(spot(p,n)),'p')});
+ else if(focus&&view==='quiz'){}
+ else if(focus&&(view==='cmp'||view==='story'))focus.forEach(a=>{const p=byId[a[0]];n[lands(p)[0]]=6;put(p.id,p.T[L].n.replace(/ \(.*/,''),tr.apply(spot(p,n)),'p',true)});
+ else if(on){if(trc!==null){const p=byId[TRACES[trc].id];put(p.id,p.T[L].n.replace(/ \(.*/,''),tr.apply(p.xyp),'p',true)}}
+ else if(near||(mode==='p'&&view==='list'))for(const p of X.filter(p=>visible(p)&&p.id!=='australia'&&(mode!=='p'||!land||at(p,land))).sort((a,b)=>(b.v||0)-(a.v||0)))put(p.id,p.T[L].n.replace(/ \(.*/,''),tr.apply(spot(p,n)),'p');
+ else for(const c of Object.keys(CPOS)){if(c==='RU'||(view==='quiz'&&focus))continue;const m=X.filter(p=>visible(p)&&at(p,c)).length;if(!m)continue;const b=FB[c];if(b&&(b[1][0]-b[0][0])*tr.k<26&&!['CU','PA'].includes(c))continue;put(c,`${COUNTRIES[c][L==='en'?1:0]} ${m}`,tr.apply(proj(CPOS[c])),'c')}
+ d3.select('#labels').selectAll('text').data(out,d=>d[0]).join('text').attr('class',d=>'lb '+d[4]).attr('x',d=>d[2]).attr('y',d=>d[3]).text(d=>d[1]);
+}
+svg.on('click',e=>{if(e.defaultPrevented)return;const d=d3.select(e.target).datum(),[x,y]=d3.pointer(e,svg.node());
+ if(view==='trace'){let b=null,m=28;TRACES.forEach((a,i)=>{const q=tr.apply(a.xyp),r=Math.hypot(q[0]-x,q[1]-y);if(r<m){m=r;b=i}});if(b!==null)return openTrace(b)}
+ if(storyHome()){const k=Array.isArray(d)&&d[4]==='p'?d[0]:d&&d.p?d.p.id:0,i=STORIES.findIndex(s=>s.id===k);if(i>=0){st=i;goStep(0)}return}
+ if(Array.isArray(d)&&d[4]==='p')return open(d[0]);
+ if(d&&d.p&&view!=='quiz')return open(d.p.id);
+ if(d&&d.properties&&d.properties.c&&view!=='quiz')pick(d.properties.c)});
+svg.on('pointermove',e=>{const d=e.pointerType==='mouse'&&d3.select(e.target).datum(),T_=$('tip');if(d&&d.p&&view!=='quiz'&&!e.buttons){const[x,y]=d3.pointer(e,$('map'));T_.textContent=d.p.T[L].n;T_.style.cssText=`display:block;left:${Math.min(x+14,W-170)}px;top:${y+16}px`;return}if(!d||!d.properties||!d.properties.c||e.buttons){T_.style.display='none';return}
+ const c=d.properties.c,m=X.filter(p=>visible(p)&&at(p,c)).length,[x,y]=d3.pointer(e,$('map'));T_.textContent=`${lname(c)}: ${m} ${t(m===1?'one':'many')}`;T_.style.cssText=`display:block;left:${Math.min(x+14,W-170)}px;top:${y+16}px`}).on('pointerleave',()=>$('tip').style.display='none');
+const lname=c=>{const k=COUNTRIES[ctry(c)],s=c.includes('-')&&F.find(f=>f.id===c);return(s?s.properties.n+', ':'')+(k?k[L==='en'?1:0]:c)};
+function pick(c){focus=null;st=null;qz=null;land=c;region='';query='';sel=null;hov=null;view='list';trc=null;$('app').classList.remove('wide');draw();render();c?fit(idsOf(c)):americas()}
+function draw(){
+ X.forEach(p=>p.v=pop(p,year));
+ $('yr').textContent=year;$('s').value=year;
+ let i=0;while(i+1<ERAS.length&&ERAS[i+1][0]<=year)i++;
+ $('era').textContent=`${ERAS[i][0]}: ${L==='en'?EN_ERAS[i]:ERAS[i][1]}`;
+ const c={up:0,mid:0,low:0,min:0,gone:0,nw:0};X.filter(visible).forEach(p=>c[state(p,p.v)]++);
+ $('key').innerHTML=Object.keys(c).map(k=>`<div><i style="background:${COL[k]};${k==='gone'?'border:1.6px dashed #fff':''}"></i><b>${c[k]}</b> <span>${t(k)}</span></div>`).join('');
+ paint();place();
+}
+/* πλαϊνό πάνελ */
+const weak=p=>{const a=p.p;let i=0;while(i+1<a.length&&a[i+1][0]<=year)i++;return a[i][2]==='LIT'||(year>a[i][0]&&i+1<a.length&&a[i+1][2]==='LIT')};
+const cur=p=>p.v===null?t('unk'):(p.v===0?'0':num(p.p.some(a=>a[0]===year)?p.v:approx(p.v)))+(weak(p)?'*':'');
+function rows(){const f=low(query),a=X.filter(p=>visible(p)&&(!land||at(p,land))&&(!f||p.find.includes(f)));
+ order==='p'?a.sort((a,b)=>(b.v??-1)-(a.v??-1)):a.sort((a,b)=>a.T[L].n.localeCompare(b.T[L].n,L));
+ return a.length?`<p class="dim">${a.length} ${t('sort')} ${year}</p><div class="board">${a.map(p=>{const s=state(p,p.v);return`<button class="tile ${s}" data-id="${p.id}" style="background:${COL[s]}"><b>${esc(p.T[L].n)}</b><span>${cur(p)}</span></button>`}).join('')}</div>`:`<p>${t(land&&!f?'empty':'none')}</p>`}
+function chart(p){const el=$('ch');if(!el)return;const w=el.clientWidth,h=190,a=p.p,mx=Math.max(...a.map(d=>d[1])),top=Math.ceil(Math.log10(Math.max(mx,10))),mn=Math.min(...a.map(d=>d[1]));
+ const bot=mn<10?0:Math.floor(Math.log10(mn)),span=Math.max(1,top-bot),x=y=>62+(y-1492)/532*(w-74),yy=v=>v<1?h-24:12+(top-Math.max(bot,Math.log10(v)))/span*(h-40);
+ let g='';for(let e=bot;e<=top;e++)if(span<5||(e-bot)%2===0)g+=`<line x1="62" x2="${w-12}" y1="${yy(10**e)}" y2="${yy(10**e)}" stroke="#d5e3e2"/><text x="56" y="${yy(10**e)+4}" text-anchor="end">${e>=6?num(10**(e-6))+(L==='el'?' εκ.':'M'):num(10**e)}</text>`;
+ for(const y of[1500,1700,1900,2024])g+=`<text x="${x(y)}" y="${h-4}" text-anchor="${y>2000?'end':'middle'}">${y}</text>`;
+ const pts=[];for(let y=a[0][0];y<=a[a.length-1][0];y+=1)pts.push(`${x(y).toFixed(1)},${yy(pop(p,y)).toFixed(1)}`);
+ g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#0a6a72" stroke-width="2.5"/>`+a.map(d=>`<circle cx="${x(d[0])}" cy="${yy(d[1])}" r="4.5" fill="${good(d[2])?'#0a6a72':'#fff'}" stroke="#0a6a72" stroke-width="2"/>`).join('');
+ g+=`<line id="cur" x1="${x(year)}" x2="${x(year)}" y1="6" y2="${h-22}" stroke="#d8174b" stroke-width="2"/>`;el.innerHTML=g;el._x=x}
+function detail(p){const d=p.T[L],i=p.v===null;const last=p.p[p.p.length-1];
+ return`<div class="top"><button data-go="list">${t('back')}</button><button data-go="map">${t('map')}</button></div><h2>${esc(d.n)}</h2>
+ <div class="big"><strong id="pv"></strong><span class="dim" id="pn"></span></div>${RANGE[p.id]?`<p><b>${t('rng')} ${RANGE[p.id][0]}:</b> ${t('from')} ${num(RANGE[p.id][1])} ${RANGE[p.id][2]?t('to')+' '+num(RANGE[p.id][2]):t('more')}</p>`:''}<p class="dim">${t('pop')}, ${t('ver')} ${p.p.filter(a=>good(a[2])).length} ${t('of')} ${p.p.length}</p>
+ <dl><dt>${t('own')}</dt><dd>${esc(L==='en'&&/[Α-ω]/.test(p.e)?EN_OWN[p.id]||'':p.e)}</dd><dt>${t('where')}</dt><dd>${esc(d.c)}</dd><dt id="at"></dt><dd id="ad"></dd><dt></dt><dd id="aq" class="dim"></dd><dt>${t('fam')}</dt><dd>${esc(d.f)}</dd><dt>${t('lang')}</dt><dd>${esc(d.l)}</dd></dl>
+ <h3>${t('lead')}</h3>${d.h.map((h,hi)=>`<p class="ldr"><b>${esc(h[0])}</b>${(CHECKED_H[p.id]||{})[hi]?(good((CHECKED_H[p.id]||{})[hi])?` <span class="ok2">✓ ${t('chk')}</span>`:` <span class="wk2">${t(isWiki((CHECKED_H[p.id]||{})[hi])?'wk':'sk')}</span>`):''}${h[1]?` <span class="dim">${esc(h[1])}</span>`:''}${h[2]?`<br>${esc(h[2])}`:''}</p>`).join('')}
+ <h3>${t('know')}</h3><ul>${d.k.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>
+ <h3>${t('pop')}</h3><svg id="ch" role="img" aria-label="${t('pop')}"></svg><p class="dim">${t('log')}</p>${d.m?`<p>${esc(d.m)}</p>`:''}
+ ${p.ev.length?`<h3>${t('ev')}</h3>${p.ev.map((e,n)=>`<button class="evb" data-y="${e[0]}"><b>${e[0]}</b><span>${esc(d.ev[n])}${(CHECKED[p.id]||{})[e[0]]?(good((CHECKED[p.id]||{})[e[0]])?` <span class="ok2">✓ ${t('chk')}</span>`:` <span class="wk2">${t(isWiki((CHECKED[p.id]||{})[e[0]])?'wk':'sk')}</span>`):''}</span></button>`).join('')}`:''}<p class="dim">${t('tw')}</p>
+ <h3>${t('data')}</h3><table><tr><th>${t('y')}<th>${t('n')}<th>${t('s')}</tr>${p.p.map(a=>`<tr><td>${a[0]}<td>${num(a[1])}${a[2]==='LIT'?'*':''}<td>${srcA(a[2])}</tr>`).join('')}</table>${CHECKED[p.id]||CHECKED_H[p.id]?`<p class="dim">${t('s')}: ${[...new Set([...Object.values(CHECKED[p.id]||{}),...Object.values(CHECKED_H[p.id]||{})])].map(srcA).join(', ')}</p>`:''}`}
+const srcN=k=>L==='en'?EN_SOURCES[k]:SOURCES[k][0],srcA=k=>SOURCES[k][1]?`<a href="${esc(SOURCES[k][1])}" target="_blank" rel="noopener">${esc(srcN(k))}</a>`:esc(srcN(k));
+const EN_OWN={australia:'More than 250 nations',pueblo:'Taos, Tewa, Keres and others',susquehannock:'unknown',tanaru:'unknown',powhatan:'Tsenacommacah (their country)',yahi:'Yahi (a Yana group)',chumash:'Šmuwič and others',mixtec:'Ñuu Savi, "People of the Rain"',raramuri:'Rarámuri, "those who run"',mapuche:'Mapuche, "people of the land"',warao:'Warao, "canoe people"'};
+function live(){ /* ό,τι αλλάζει με το έτος */
+ if(view==='cmp'&&$('v0')){cmp.forEach((k,i)=>{const p=byId[k];$('v'+i).textContent=p.v===null?'?':cur(p);$('w'+i).textContent=p.v===null?t('nodata'):p.nb?String(year):`${year}: ${num(100*p.v/p.p[0][1])}% ${t('vs')}`});cmpChart()}
+ if(view==='list'&&$('rows'))$('rows').innerHTML=rows();
+ if(view==='one'){const p=byId[sel];$('pv').textContent=p.v===null?'?':cur(p);
+  const l=p.p[p.p.length-1];$('pn').textContent=p.v===null?`${t('nodata')} (${year})`:year<p.p[0][0]?`${t('before')} (${p.p[0][0]})`:year>l[0]?`${t('late')} (${l[0]})`:`${t('in')} ${year}`;
+  const g={};lands(p).forEach(r=>(g[ctry(r)]??=[]).push(r));$('at').textContent=`${t('area')} ${year}`;$('ad').textContent=Object.keys(g).map(k=>{const s=g[k].filter(r=>r.includes('-')&&!['RU','NO','SE','FI','JP'].includes(k)).map(r=>F.find(f=>f.id===r)?.properties.n).filter(Boolean);return COUNTRIES[k][L==='en'?1:0]+(s.length?` (${s.join(', ')})`:'')}).join(', ');if($('aq'))$('aq').textContent=tq(p)?t('tq'+tq(p)):'';const c=$('cur'),f=$('ch')._x;if(c&&f){c.setAttribute('x1',f(year));c.setAttribute('x2',f(year))}}}
+function render(top=true){const P=$('panel');
+ $('mode').style.display=view==='list'?'':'none';for(const k of['list','dir','story','cmp','quiz','trace','src'])$('t-'+k).setAttribute('aria-pressed',view===k||(k==='list'&&view==='one'));
+ if(view==='list')P.innerHTML=`<h2 style="margin-bottom:10px">${land?esc(lname(land)):t('board')}</h2><input id="q" type="search" placeholder="${t('find')}" aria-label="${t('find')}" value="${esc(query)}"><div class="bar"><select id="cs" aria-label="${t('allc')}"><option value="">${t('allc')}</option>${land.includes('-')?`<option value="${land}" selected>${esc(lname(land))}</option>`:''}${Object.keys(COUNTRIES).sort((a,b)=>lname(a).localeCompare(lname(b),L)).map(c=>`<option value="${c}" ${c===land?'selected':''}>${esc(lname(c))}</option>`).join('')}</select><button data-o="1">${t(order==='p'?'az':'byp')}</button></div><div class="chips">${['','N','M','C','S','A','W'].map(r=>`<button data-r="${r}" aria-pressed="${r===region}">${r?(L==='en'?RE:REGIONS)[r]:t('all')}</button>`).join('')}</div><div class="leg">${Object.keys(COL).map(k=>`<div><i style="${k==='gone'?'border:2px dashed #0c2f33;background:#fff':'background:'+COL[k]}"></i>${t(k)}</div>`).join('')}</div><div id="rows"></div>`;
+ if(view==='one'){P.innerHTML=detail(byId[sel]);chart(byId[sel])}
+ if(view==='trace')P.innerHTML=`<h2>${t('tI')}</h2><p>${t('tP')}</p>${TRACES.map((a,i)=>`<button class="evb" data-t="${i}" ${i===trc?'style="background:#fff3cf"':''}><b>${a.y}</b><span><b style="color:inherit">${esc(L==='en'?EN_TRACES[i][0]:a.w)}</b> · ${esc(byId[a.id].T[L].n)}<br>${esc(L==='en'?EN_TRACES[i][1]:a.t)}</span></button>`).join('')}`;
+ if(view==='src')P.innerHTML=`<h2>${t('sI')}</h2><ul>${t('sP').map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p>${t('sN').replace('{n}',X.length)}</p><h3>${t('sL')}</h3><ul>${Object.keys(SOURCES).filter(k=>k!=='LIT').map(k=>`<li>${srcA(k)}</li>`).join('')}</ul><p class="dim">${t('map2')}</p>`;
+ if(view==='dir'){P.innerHTML=dirH();dirFill('')}if(view==='story')P.innerHTML=storyH();if(view==='cmp')P.innerHTML=cmpH();if(view==='quiz')P.innerHTML=quizH();
+ if(top)P.scrollTop=0;live()}
+/* λίστα ανά ήπειρο και χώρα */
+const cN=c=>{const k=c==='FR-GF'?'GF':c;if(['NO','SE','FI','JP','RU'].includes(c)||!COUNTRIES[c]){try{return new Intl.DisplayNames([L],{type:'region'}).of(k)}catch{return k}}return lname(c)};
+const norm=x=>low(x).replace(/[ʼ’‘]/g,"'").trim(),ALI={};X.forEach(p=>{for(const w of [p.T.en.n,...p.T.en.n.split(/[(),]| and /)]){const q=norm(w);if(q.length>2)ALI[q]=p.id}});Object.assign(ALI,DIR_ALIAS);
+const home=l=>({CHT:'NZ',HI:'US',RN:'CL'})[ctry(l)]||ctry(l);
+const DL=DIR.map(([t,cs])=>[t,cs.map(([c,src,txt])=>{const ids=new Set(X.filter(p=>p.id!=='australia'&&(lands(p,2024).some(l=>home(l)===c)||(p.r_!=='W'&&p.p.some(a=>a[1]===0)&&lands(p,1492).some(l=>home(l)===c)))).map(p=>p.id)),ex=[];
+ for(const w of txt.split(';').map(s=>s.trim()).filter(Boolean)){const[n,v]=w.split(':'),a=[n,...n.split(/[()]/)].map(q=>ALI[norm(q)]).find(Boolean);if(a)ids.add(a);else ex.push([n,v?+v:0])}return[c,src,[...ids],ex]})]);
+const dirN=new Set(DL.flatMap(d=>d[1].flatMap(c=>[...c[2],...c[3].map(e=>norm(e[0]))]))).size,dirC=new Set(DL.flatMap(d=>d[1].map(c=>c[0]))).size;
+const srcD=k=>{const s=DIR_SRC[k],n=esc(s[L==='en'?1:0]);return s[2]?`<a href="${esc(s[2])}" target="_blank" rel="noopener">${n}</a>`:n};
+function dirH(){return`<h2>${t('dH')}</h2><p>${t('dT').replace('{n}',num(dirN)).replace('{c}',dirC)}</p><p class="dim">${t('dW')}</p><input id="dq" type="search" placeholder="${t('dF')}" aria-label="${t('dF')}" class="fld"><div class="nav2" style="margin-top:10px"><button class="btn" data-cp="1">${t('cp')}</button></div><div id="dl"></div>`}
+function dirSel(f){const g=L==='en'?1:0,hit=f&&DL.some(d=>d[1].some(c=>low(cN(c[0])).includes(f)));return DL.map(([t_,cs])=>[t_[g],cs.map(([c,src,ids,ex])=>{const nm=cN(c),all=!f||low(nm).includes(f);if(hit&&!all)return[c,nm,src,[],[]];
+  return[c,nm,src,ids.map(i=>byId[i]).filter(p=>all||p.find.includes(f)).sort((a,b)=>a.T[L].n.localeCompare(b.T[L].n,L)),ex.filter(e=>all||low(e[0]).includes(f)).sort((a,b)=>a[0].localeCompare(b[0]))]}).filter(c=>c[3].length+c[4].length).sort((a,b)=>a[1].localeCompare(b[1],L))]).filter(d=>d[1].length)}
+function dirFill(f){const R=dirSel(low(f.trim()));$('dl').innerHTML=R.length?R.map(([n,cs])=>`<details class="dir" open><summary>${esc(n)}<span>${cs.length} ${t(cs.length===1?'cn1':'cn')}</span></summary>${cs.map(([c,nm,src,A,E])=>`<details ${f?'open':''}><summary>${esc(nm)}<span>${A.length+E.length}</span></summary><div class="nm">${A.map(p=>`<button data-id="${p.id}">${esc(p.T[L].n)}</button>`).join('')}${E.map(e=>`<i>${esc(e[0])}${e[1]?` <small>${num(e[1])}</small>`:''}</i>`).join('')}</div><p class="dim" style="margin:0 0 12px">${t('s')}: ${E.length?srcD(src):t('ttl')}</p></details>`).join('')}</details>`).join(''):`<p>${t('none')}</p>`}
+/* ιστορίες */
+function storyH(){if(st===null)return`<h2>${t('sH')}</h2><div class="cards">${STORIES.map((s,i)=>`<button data-st="${i}"><b>${esc(s.t[L==='en'?1:0])}</b><span>${esc(s.d[L==='en'?1:0])}</span></button>`).join('')}</div>`;
+ const s=STORIES[st],a=s.steps,g=L==='en'?1:0;return`<div class="top"><button data-stx="1">← ${t('stop')}</button><button data-id="${s.id}">${t('seep')}</button></div><h2>${esc(s.t[g])}</h2><div class="dots">${a.map((_,i)=>`<i class="${i<=stp?'on':''}"></i>`).join('')}</div><p class="stx" aria-live="polite"><b>${a[stp].y}.</b> ${esc(a[stp].x[g])}</p><div class="nav2"><button class="btn" data-sp="-1" ${stp?'':'disabled'}>${t('prev')}</button><span class="dim">${stp+1} / ${a.length}</span><button class="btn" data-sp="1" ${stp<a.length-1?'':'disabled'}>${t('next')}</button></div><p class="dim" style="margin-top:16px">${s.route?t('rtN')+' ':''}${t('stS')} ${s.src.split(' ').map(srcA).join(', ')}</p>`}
+function goStep(i){stop();const s=STORIES[st];stp=Math.max(0,Math.min(s.steps.length-1,i));year=s.steps[stp].y;const q=s.steps[stp];focus=[s.id,...(q.f||[])].map((k,i)=>[k,i?'#8ff0dc':'#ffd25e']);draw();render();if(q.b){last=()=>box(q.b2(),0,.97);q.b2=()=>{const a=proj(q.b[0]),c=proj(q.b[1]);return[[a[0],c[1]],[c[0],a[1]]]};box(q.b2(),700,.97)}else fit(q.z.split(' '),700)}
+/* σύγκριση */
+const CC=['#ffd25e','#8ff0dc'],CD=['#b07a00','#0a7d6c'];
+function cmpFocus(){focus=cmp.map((k,i)=>[k,CC[i]]);draw()}
+function cmpH(){const o=X.slice().sort((a,b)=>a.T[L].n.localeCompare(b.T[L].n,L)),P=cmp.map(k=>byId[k]),two=f=>P.map(p=>`<div>${f(p)}</div>`).join('');
+ return`<h2>${t('cH')}</h2><p class="dim">${t('cT')}</p><div class="cmp">${cmp.map((k,i)=>`<label><span class="sw" style="background:${CC[i]}"></span><select id="c${i}" aria-label="${i+1}">${o.map(p=>`<option value="${p.id}" ${p.id===k?'selected':''}>${esc(p.T[L].n)}</option>`).join('')}</select></label>`).join('')}<div><strong id="v0"></strong><br><span class="dim" id="w0"></span></div><div><strong id="v1"></strong><br><span class="dim" id="w1"></span></div></div><svg id="cc" role="img" aria-label="${t('pop')}" style="width:100%;height:210px;display:block;margin-top:10px"></svg><div class="cmp"><div class="h">${t('where')}</div>${two(p=>esc(p.T[L].c))}<div class="h">${t('fam')}</div>${two(p=>esc(p.T[L].f))}<div class="h">${t('lang')}</div>${two(p=>esc(p.T[L].l))}<div class="h">${t('lead')}</div>${two(p=>p.T[L].h.map(h=>esc(h[0])).join('<br>'))}<div class="h">${t('know')}</div>${two(p=>esc(p.T[L].k[0]))}<div class="h"></div>${P.map(p=>`<div><button class="btn" data-id="${p.id}">${t('seep')}</button></div>`).join('')}</div>`}
+function cmpChart(){const el=$('cc');if(!el)return;const w=el.clientWidth,h=210,P=cmp.map(k=>byId[k]),V=P.flatMap(p=>p.p.map(a=>a[1])).filter(v=>v>0),top=Math.ceil(Math.log10(Math.max(...V,10))),bot=Math.floor(Math.log10(Math.min(...V))),sp=Math.max(1,top-bot),x=y=>62+(y-1492)/532*(w-74),yy=v=>v<1?h-24:12+(top-Math.max(bot,Math.log10(v)))/sp*(h-40);
+ let g='';for(let e=bot;e<=top;e++)if(sp<5||(e-bot)%2===0)g+=`<line x1="62" x2="${w-12}" y1="${yy(10**e)}" y2="${yy(10**e)}" stroke="#d5e3e2"/><text x="56" y="${yy(10**e)+4}" text-anchor="end" font-size="13" fill="#4d6b6e">${e>=6?num(10**(e-6))+(L==='el'?' εκ.':'M'):num(10**e)}</text>`;
+ for(const y of[1500,1700,1900,2024])g+=`<text x="${x(y)}" y="${h-4}" text-anchor="${y>2000?'end':'middle'}" font-size="13" fill="#4d6b6e">${y}</text>`;
+ P.forEach((p,i)=>{const a=p.p,q=[];for(let y=a[0][0];y<=a[a.length-1][0];y++)q.push(`${x(y).toFixed(1)},${yy(pop(p,y)).toFixed(1)}`);g+=`<polyline points="${q.join(' ')}" fill="none" stroke="${CD[i]}" stroke-width="3" ${i?'stroke-dasharray="7 4"':''}/>`+a.map(d=>`<circle cx="${x(d[0])}" cy="${yy(d[1])}" r="3.5" fill="${CD[i]}"/>`).join('')});
+ el.innerHTML=g+`<line x1="${x(year)}" x2="${x(year)}" y1="6" y2="${h-22}" stroke="#d8174b" stroke-width="2"/>`}
+/* κουίζ */
+const mix=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function quizMake(kind){let Q=[];if(kind==='k')Q=mix(KIDS).slice(0,10).map(k=>({k:'k',id:k[0],raw:k,o:mix([0,1,2])}));
+ else{const oth=(id,test=()=>true,n=3)=>mix(X.filter(p=>p.id!==id&&p.id!=='australia'&&test(p))).slice(0,n).map(p=>p.id),near=id=>{const a=oth(id,p=>p.r_===byId[id].r_);return a.length===3?a:oth(id)};
+  mix(QUIZ_LEADERS.filter(([id,i])=>good(CHECKED_H[id][i]))).slice(0,4).forEach(([id,i])=>Q.push({k:'l',id,i,o:mix([id,...near(id)])}));
+  const ev=[];for(const id in CHECKED)byId[id].ev.forEach((e,i)=>{if(good(CHECKED[id][e[0]]))ev.push([id,i])});
+  const own=(p,i)=>{const a=p.T.en.n.split(/[ (,]/)[0].slice(0,5).toLowerCase();return p.T.en.ev[i].toLowerCase().includes(a)||p.T.el.ev[i].includes(p.T.el.n.slice(0,5))};
+  mix(ev.filter(([id,i])=>!own(byId[id],i)&&!['cheyenne','arapaho','timucua','creek','chickasaw','shipibo','yaqui','chumash','hopi'].includes(id)&&!/^(sioux1868|kiowa1867|wampanoag1616|taino1492|taino1518|blackfoot1837|mandan1837|wendat1639|navajo1868|nahua1545|australia\d+|eora1789|hawaii1898|tehuelche1879|haida1862|ojibwe1968|selknam2023|wichi2020|kawesqar1881|waorani\d+|nahua\d+|totonac1519|tanaru2022|juma1964|akuntsu1995|diaguita2006|tupinamba2002|miskito1987|kaurna1836|wendat1649|osage1872|innu1603|wurundjeri1835)$/.test(id+byId[id].ev[i][0]))).slice(0,2).forEach(([id,i])=>Q.push({k:'e',id,i,o:mix([id,...near(id)])}));
+  mix(['iroquois','powhatan','beothuk','nahua','yucatec','quechua','noongar','palawa','tlicho','timucua','seminole','guajajara','maori','hawaii','chumash']).slice(0,2).forEach(id=>{const y=id==='seminole'?1830:Math.max(1492,byId[id].p[0][0]),A=lands(byId[id],y);Q.push({k:'m',id,y,o:mix([id,...oth(id,p=>!lands(p,y).some(l=>A.includes(l)||A.includes(ctry(l))))])})});
+  for(let i=0;i<2;i++){const c=mix(X.filter(p=>p.id!=='australia'&&!p.p.some(a=>a[1]===0)&&p.p[p.p.length-1][0]>=2005)),b=[];for(const p of c){const v=p.p[p.p.length-1][1];if(b.every(q=>{const w=q.p[q.p.length-1][1];return v>w*2||w>v*2}))b.push(p);if(b.length===4)break}
+   const w=b.slice().sort((a,c)=>c.p[c.p.length-1][1]-a.p[a.p.length-1][1])[0];Q.push({k:'p',id:w.id,o:b.map(p=>p.id)})}
+  Q=mix(Q)}
+ qz={kind,Q,i:0,n:0,a:null};quizShow()}
+function quizShow(){const q=qz.Q[qz.i];focus=null;if(q&&q.k==='m'){focus=[[q.id,'#ffd25e']];year=q.y;draw();fitP([q.id],false,700)}else{draw();americas()}render()}
+function quizH(){const g=L==='en'?1:0;if(!qz)return`<h2>${t('qH')}</h2><div class="cards"><button data-qk="k"><b>${t('qK')}</b><span>${t('qKd')}</span></button><button data-qk="s"><b>${t('qS')}</b><span>${t('qSd')}</span></button></div>`;
+ if(qz.i>=qz.Q.length)return`<h2>${t('res')}</h2><div class="big"><strong>${qz.n} / ${qz.Q.length}</strong></div><p class="stx">${t(qz.n>=9?'g1':qz.n>=6?'g2':'g3')}</p><div class="nav2"><button class="btn" data-qk="${qz.kind}">${t('again')}</button><button class="btn" data-qk="x">${t('qH')}</button></div>`;
+ const q=qz.Q[qz.i],p=byId[q.id],d=p.T[L],nm=id=>byId[id].T[L].n,done=qz.a!==null,right=q.k==='k'?0:q.id,lab=o=>q.k==='k'?q.raw[3+g][o]:nm(o);
+ const h=q.k==='l'?`${t('qLead')} ${d.h[q.i][0]};`:q.k==='e'?`${t('qEv')} «${d.ev[q.i]}» (${p.ev[q.i][0]});`:q.k==='m'?`${t('qMap')} ${q.y};`:q.k==='p'?t('qMore'):q.raw[1+g];
+ const why=q.k==='k'?q.raw[5+g]:q.k==='l'?d.h[q.i][2]:q.k==='p'?q.o.map(o=>`${nm(o)}: ${num(byId[o].p[byId[o].p.length-1][1])}`).join('. '):d.k[0];
+ return`<div class="top"><span class="dim">${t('qQ')} ${qz.i+1} / ${qz.Q.length}</span><span class="dim">${qz.n} ✓</span></div><p style="font-size:20px;font-weight:700;line-height:1.35">${esc(L==='en'?h.replace(/;$/,'?').replace(/[«»]/g,'"'):h)}</p>${q.o.map((o,i)=>`<button class="opt ${done?o===right?'ok':i===qz.a?'no':'':''}" data-qa="${i}" ${done?'disabled':''}>${esc(lab(o))}</button>`).join('')}<div aria-live="polite">${done?`<p style="margin-top:14px"><b>${q.o[qz.a]===right?t('ok'):t('no')+' '+esc(lab(right))}</b><br>${esc(why)}</p><div class="nav2"><button class="btn" data-qn="1">${t('next')}</button></div>`:''}</div>`}
+function go(v){focus=null;st=null;if(v!=='quiz')qz=null;region='';query='';if(v==='list'&&view==='list'){pick('');return}view=v;hov=null;$('app').classList.remove('wide');if(v!=='one')sel=null;if(v!=='trace')trc=null;else world();if(v==='cmp'){cmpFocus();fitP(cmp)}else draw();if(v==='story'||v==='quiz')americas();render();if(v!=='one'&&location.hash)history.replaceState(null,'',location.pathname+location.search)}
+function open(id,hash=true,ms=600){focus=null;st=null;qz=null;sel=id;hov=null;trc=null;view='one';$('app').classList.remove('wide');if(region&&byId[id].r_!==region)region='';draw();render();fitP([id],false,ms);if(hash)try{history.replaceState(null,'','#'+id)}catch{}}
+function openTrace(i){stop();trc=i;year=TRACES[i].y;draw();render(false);const b=document.querySelector(`[data-t="${i}"]`);if(b)b.scrollIntoView({block:'nearest'})}
+function quizShowHome(){focus=null;draw();render()}
+function setYear(y){const o=sel&&ti(byId[sel]);year=y;draw();live();if(view==='one'&&ti(byId[sel])!==o)fitP([sel])}
+function stop(){cancelAnimationFrame(timer);timer=0;$('pp').setAttribute('d','M7 4l13 8-13 8z');$('play').setAttribute('aria-label',t('play'))}
+function play(){if(timer)return stop();if(year>=2024)year=1492;let last=performance.now(),acc=year;$('pp').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');$('play').setAttribute('aria-label',t('pause'));
+ const step=n=>{acc=Math.min(2024,acc+(n-last)/1000*13*speed);last=n;const y=Math.floor(acc);if(y!==year)setYear(y);if(acc>=2024)return stop();timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)}
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cp){const x=dirSel('').map(([n,cs])=>n.toUpperCase()+'\n'+cs.map(c=>`${c[1]}: ${[...c[3].map(p=>p.T[L].n),...c[4].map(e=>e[0])].join(', ')}`).join('\n')).join('\n\n');navigator.clipboard.writeText(x).then(()=>b.textContent=t('cpd'),()=>b.textContent=t('cpx'))}else if(d.st){st=+d.st;goStep(0)}else if(d.stx){go('story')}else if(d.sp)goStep(stp+ +d.sp);else if(d.qk){if(d.qk==='x'){qz=null;quizShowHome()}else quizMake(d.qk)}else if(d.qa){const q=qz.Q[qz.i];qz.a=+d.qa;if(q.o[qz.a]===(q.k==='k'?0:q.id))qz.n++;render(false);const n=document.querySelector('[data-qn]');n.scrollIntoView({block:'nearest'});n.focus({preventScroll:true})}else if(d.qn){qz.i++;qz.a=null;quizShow()}else if(d.id)open(d.id);else if(d.o){order=order==='p'?'a':'p';render(false)}else if('r'in d){region=d.r;land='';draw();render(false);region==='A'?fit(idsOf('AU')):region==='W'?world():americas()}else if(d.go==='list')go('list');else if(d.go==='map'){if(innerWidth<=820)$('app').classList.add('wide');fit(lands(byId[sel]))}else if(d.y){stop();setYear(+d.y)}else if(d.t)openTrace(+d.t)});
+$('panel').addEventListener('change',e=>{if(e.target.id==='cs')pick(e.target.value);const m=/^c([01])$/.exec(e.target.id);if(m){cmp[+m[1]]=e.target.value;cmpFocus();render(false);fitP(cmp)}});
+$('panel').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('.tile'),h=b?b.dataset.id:null;if(h!==hov&&view==='list'){hov=h;paint()}});$('panel').addEventListener('pointerleave',()=>{if(hov){hov=null;paint()}});
+$('panel').addEventListener('input',e=>{if(e.target.id==='dq')dirFill(e.target.value);if(e.target.id==='q'){query=e.target.value;$('rows').innerHTML=rows()}});
+for(const k of['dir','story','cmp','quiz'])$('t-'+k).onclick=()=>go(k);$('t-list').onclick=()=>go('list');$('t-trace').onclick=()=>go('trace');$('t-src').onclick=()=>go('src');
+$('s').oninput=e=>{stop();setYear(+e.target.value)};$('play').onclick=play;
+$('spd').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('spd').textContent=(speed===.5?'½':speed)+'×'};
+for(const[i,k]of[['zin',1.8],['zout',1/1.8]])$(i).onclick=()=>{last=null;svg.transition().duration(calm?0:250).call(zoom.scaleBy,k)};
+$('zbig').onclick=()=>$('app').classList.toggle('wide');
+for(const m of['p','c'])$('m-'+m).onclick=()=>{mode=m;for(const q of['p','c'])$('m-'+q).setAttribute('aria-pressed',q===m);draw();if(view==='list')render(false)};
+$('zam').onclick=()=>americas(600);$('zw').onclick=()=>world();
+function lang(){document.documentElement.lang=L;document.title=$('ttl').textContent=t('ttl');for(const k of['list','dir','story','cmp','quiz','trace','src'])$('t-'+k).textContent=t(k);
+ $('lang').textContent=L==='el'?'EN':'ΕΛ';$('lang').setAttribute('aria-label',L==='el'?'Switch to English':'Αλλαγή σε ελληνικά');
+ for(const[i,k]of[['zbig','big'],['zin','zi'],['zout','zo'],['zam','am'],['zw','world'],['spd','spd'],['s','year']]){$(i).setAttribute('aria-label',t(k));$(i).title=t(k)}
+ $('m-c').textContent=t('mc');$('m-p').textContent=t('mp');
+ $('play').setAttribute('aria-label',t(timer?'pause':'play'));$('svg').setAttribute('aria-label',t('ttl'))}
+$('lang').onclick=()=>{L=L==='el'?'en':'el';store.set('atlas-lang',L);lang();draw();render(false)};
+$('tk').innerHTML=[1500,1600,1700,1800,1900,2000].map(y=>`<span style="left:calc(13px + (100% - 26px)*${(y-1492)/532})">${y}</span>`).join('')+ERAS.map(e=>`<i style="left:calc(13px + (100% - 26px)*${(e[0]-1492)/532})"></i>`).join('');
+let first=true;
+const ro=new ResizeObserver(()=>{const r=$('svg').getBoundingClientRect();if(!r.width||!r.height)return;const w0=W,h0=H;W=r.width;H=r.height;
+ if(first){first=false;last?last():americas(0)}else if(w0!==W||Math.abs(h0-H)>30)last?last():place();else if(h0!==H)place();if(view==='one')chart(byId[sel]);if(view==='cmp')cmpChart()});
+lang();draw();render();ro.observe($('svg'));
+const h=()=>{const i=location.hash.slice(1);if(byId[i])open(i,false)};addEventListener('hashchange',h);h();
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+get('world.json').then(w=>d3.select('#base').selectAll('path').data(topojson.feature(w,w.objects.countries).features).join('path').attr('d',path)).catch(()=>{});
+get('territories.json').then(w=>{TM=w.m;for(const o of w.t)for(const f of topojson.feature(o,o.objects.r).features)if(f.geometry){const g=f.geometry,P_=(g.type==='Polygon'?[g.coordinates]:g.coordinates).map(c=>c.filter((r,i)=>r.length>3&&(!i||r.length>4))).filter(c=>c.length).map(c=>d3.geoArea({type:'Polygon',coordinates:[c[0]]})>3?[c[0].slice().reverse()]:c);f.geometry={type:'MultiPolygon',coordinates:P_};f.d=path(f);f.b=path.bounds(f);f.xy=proj([f.properties.x,f.properties.y]);TG[f.id]=f}draw();live();if(last&&view!=='list')view==='one'?fitP([sel],false,0):view==='cmp'?fitP(cmp,false,0):last()}).catch(()=>{});
+get('americas.json').then(w=>{F=topojson.feature(w,w.objects.r).features.filter(f=>f.geometry);
+ F.forEach(f=>FB[f.id]=path.bounds(f));const G=w.objects.r.geometries;
+ for(const c of new Set(F.map(f=>f.properties.c))){const g=topojson.merge(w,G.filter(x=>x.properties.c===c));CB[c]=path(g);FB[c]??=path.bounds(g)}
+ d3.select('#reg').selectAll('path').data(F).join('path').attr('d',path);
+ d3.select('#cb').selectAll('path').data(Object.keys(CB).filter(c=>!['RU','NO','SE','FI','JP'].includes(c))).join('path').attr('d',c=>CB[c]);
+ draw();live();if(last)last()}).catch(()=>{$('era').textContent=t('loadErr')});
+}
+</script>
+</body>
+</html>
